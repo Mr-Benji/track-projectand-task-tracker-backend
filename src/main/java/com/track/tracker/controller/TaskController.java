@@ -3,6 +3,10 @@ package com.track.tracker.controller;
 import com.track.tracker.model.Task;
 import com.track.tracker.model.TaskStatus;
 import com.track.tracker.service.TaskService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -120,5 +124,15 @@ public class TaskController {
     public ResponseEntity<String> cancelDay(@RequestParam UUID memberId, @RequestParam String date) {
         String message = taskService.cancelDay(memberId, LocalDate.parse(date));
         return new ResponseEntity<>(message, HttpStatus.OK);
+    }
+
+    // bonus paging
+    @GetMapping("/page")
+    public ResponseEntity<Page<Task>> getTasksPage(@RequestParam int page, @RequestParam int size,
+                                                   @RequestParam String sort) {
+        String[] parts = sort.split(",");
+        Sort.Direction direction = Sort.Direction.fromString(parts[1]);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, parts[0]));
+        return new ResponseEntity<>(taskService.getTasksPage(pageable), HttpStatus.OK);
     }
 }

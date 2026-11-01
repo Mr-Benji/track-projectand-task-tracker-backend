@@ -4,6 +4,8 @@ import com.track.tracker.model.Task;
 import com.track.tracker.model.TaskStatus;
 import com.track.tracker.repository.TaskRepository;
 import com.track.tracker.repository.WorkLogRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -120,5 +122,10 @@ public class TaskService {
     public String cancelDay(UUID memberId, LocalDate date) {
         int cancelled = taskRepository.cancelTasksOfMemberOnDate(memberId, date);
         return cancelled + " tasks cancelled";
+    }
+
+    // bonus paging
+    public Page<Task> getTasksPage(Pageable pageable) {
+        return taskRepository.findAll(pageable);
     }
 }
